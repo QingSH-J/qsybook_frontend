@@ -2,8 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { 
+  User,
+  Settings,
+  LogOut,
+ } from "lucide-react"
 import { CircleCheckIcon, CircleHelpIcon, CircleIcon } from "lucide-react"
-
+import { useRouter } from "next/navigation";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -13,6 +18,21 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
+
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
+
+import { useAuth } from "@/context/authcontext"
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
+import { Button } from "@/components/ui/button"
 
 const components: { title: string; href: string; description: string }[] = [
   {
@@ -52,7 +72,86 @@ const components: { title: string; href: string; description: string }[] = [
   },
 ]
 
+//user avatar component
+function UserAvatar(){
+  const {session, signOut} = useAuth();
+  const router = useRouter();
+  const user = session?.user;
+  console.log('UserAvatar Debug:');
+  console.log('- Full session:', session);
+  console.log('- session.user:', user);
+  console.log('- user.name:', user?.name);
+  console.log('- user.email:', user?.email);
+  console.log('- user.image:', user?.image);
+  console.log('- All user properties:', user ? Object.keys(user) : 'No user');
+
+  //Get the first letter of the user's name
+  const getInitials = (name: string | null | undefined) => {
+    return name ? name.charAt(0).toUpperCase() : "U";
+  }
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push("/");
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={user?.image || ""} alt={user?.name || "User"} />
+            <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuLabel className="font-normal">
+          <div className="flex flex-col space-y-1">
+            <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
+            <p className="text-xs leading-none text-muted-foreground">
+              {user?.email}
+            </p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={`/${user?.name}`} className="flex items-center">
+            <User className="mr-2 h-4 w-4" />
+            <span>个人资料</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/settings" className="flex items-center">
+            <Settings className="mr-2 h-4 w-4" />
+            <span>设置</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem 
+          className="cursor-pointer text-red-600 flex items-center"
+          onClick={handleSignOut}
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>退出登录</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+//Login buttons
+function LoginButtons(){
+  const router = useRouter();
+  return (
+    <Button variant={"outline"} onClick={() => router.push('/login')} className="px-4 font-serif font-bold">
+      Log In
+    </Button>
+  )
+}
+
 export function NavigationMenuDemo() {
+  const { session, status } = useAuth(); 
   return (
     <NavigationMenu viewport={false} className="w-full">
       <NavigationMenuList className="w-full">
@@ -70,7 +169,7 @@ export function NavigationMenuDemo() {
             <ul className="grid gap-2 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
               <li className="row-span-3">
                 <NavigationMenuLink asChild>
-                  <a
+                  <Link
                     className="from-muted/50 to-muted flex h-full w-full flex-col justify-end rounded-md bg-linear-to-b p-6 no-underline outline-hidden select-none focus:shadow-md"
                     href="/home"
                   >
@@ -80,7 +179,7 @@ export function NavigationMenuDemo() {
                     <p className="text-muted-foreground text-sm leading-tight">
                       Beautifully designed components built with Tailwind CSS.
                     </p>
-                  </a>
+                  </Link>
                 </NavigationMenuLink>
               </li>
               <ListItem href="/docs" title="Introduction">
@@ -94,6 +193,11 @@ export function NavigationMenuDemo() {
               </ListItem>
             </ul>
           </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/community">Community</Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuTrigger>Components</NavigationMenuTrigger>
@@ -193,6 +297,15 @@ export function NavigationMenuDemo() {
               </li>
             </ul>
           </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+        {status === 'loading' ? (
+            <div className="h-10 w-10 rounded-full bg-muted animate-pulse"></div>
+          ) : status === 'authenticated' ? (
+            <UserAvatar />
+          ) : (
+            <LoginButtons />
+          )}
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>

@@ -7,7 +7,7 @@ export default auth((req) => {
   const isLoggedIn = !!auth?.user;
   
   // 公开路由列表
-  const publicRoutes = ['/login', '/register', '/', '/about'];
+  const publicRoutes = ['/login', '/register', '/', '/about', '/docs', '/community'];
   const isPublicRoute = publicRoutes.some(route => 
     nextUrl.pathname === route || nextUrl.pathname.startsWith('/api/auth')
   );

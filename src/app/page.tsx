@@ -3,7 +3,6 @@ import {NavigationMenuDemo} from "../components/ui/navbar" // 假设Navbar组件
 export default function Home() {
   return (
     <div className="flex w-full">
-      <NavigationMenuDemo />
     </div>
   )
 }
